@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -16,13 +17,7 @@ const allPosts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
-
-function getImgUrl(data) {
-  const raw = data?.image || data?.cover || data?.heroImage || data?.thumbnail;
-  if (!raw) return null;
-  return typeof raw === 'string' ? raw : raw.src;
-}
-const postImg = getImgUrl(post.data);
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -270,17 +265,17 @@ const postImg = getImgUrl(post.data);
       <button class="burger-btn" type="button" onclick="document.getElementById('drawerPanel').classList.remove('active');document.getElementById('drawerBg').classList.remove('active');">✕</button>
     </div>
     <ul class="drawer-nav">
-      <li><a href="/kompas-kreator/">Beranda</a></li>
-      <li><a href="/kompas-kreator/#aplikasi">Aplikasi</a></li>
-      <li><a href="/kompas-kreator/#panduan">Panduan</a></li>
+      <li><a href={`${baseUrl}/`}>Beranda</a></li>
+      <li><a href={`${baseUrl}/#aplikasi`}>Aplikasi</a></li>
+      <li><a href={`${baseUrl}/#panduan`}>Panduan</a></li>
     </ul>
   </aside>
 
   <div class="app-wrap">
     <header class="top-header">
-      <a href="/kompas-kreator/" class="logo-tribun">Kompas<span>Kreator</span></a>
+      <a href={`${baseUrl}/`} class="logo-tribun">Kompas<span>Kreator</span></a>
       <div class="header-right">
-        <a href="/kompas-kreator/#aplikasi" class="live-badge">LIVE <span class="live-dot"></span></a>
+        <a href={`${baseUrl}/#aplikasi`} class="live-badge">LIVE <span class="live-dot"></span></a>
         <button class="burger-btn" type="button" aria-label="Menu" onclick="document.getElementById('drawerPanel').classList.add('active');document.getElementById('drawerBg').classList.add('active');">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -292,15 +287,15 @@ const postImg = getImgUrl(post.data);
     </header>
 
     <article class="article-pad">
-      <div class="breadcrumb"><a href="/kompas-kreator/">Home</a> &rsaquo; Artikel</div>
+      <div class="breadcrumb"><a href={`${baseUrl}/`}>Home</a> &rsaquo; Artikel</div>
       <h1 class="post-title">{post.data.title}</h1>
       <div class="post-meta">
         {post.data.date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
       </div>
 
-      {postImg && (
+      {post.data.image && (
         <figure class="hero-figure">
-          <img src={postImg} alt={post.data.title} />
+          <Image src={post.data.image} alt={post.data.title} />
           {post.data.description && (
             <figcaption class="hero-caption">{post.data.description}</figcaption>
           )}
@@ -310,11 +305,11 @@ const postImg = getImgUrl(post.data);
       {relatedPosts.length > 0 && (
         <div class="baca-juga">
           <span>Baca juga:</span>
-          <a href={`/kompas-kreator/${relatedPosts[0].id}/`}>{relatedPosts[0].data.title}</a>
+          <a href={`${baseUrl}/${relatedPosts[0].id}/`}>{relatedPosts[0].data.title}</a>
         </div>
       )}
 
-      <div class="article-content">
+      <div class="article-content" id="articleBody">
         <Content />
       </div>
 
@@ -322,21 +317,18 @@ const postImg = getImgUrl(post.data);
         <section>
           <div class="section-divider">Artikel Lainnya</div>
           <div class="two-col-grid">
-            {relatedPosts.map((item) => {
-              const relImg = getImgUrl(item.data);
-              return (
-                <a href={`/kompas-kreator/${item.id}/`} class="grid-card">
-                  <div class="grid-thumb">
-                    {relImg ? (
-                      <img src={relImg} alt={item.data.title} />
-                    ) : (
-                      <span>KompasKreator</span>
-                    )}
-                  </div>
-                  <h3>{item.data.title}</h3>
-                </a>
-              );
-            })}
+            {relatedPosts.map((item) => (
+              <a href={`${baseUrl}/${item.id}/`} class="grid-card">
+                <div class="grid-thumb">
+                  {item.data.image ? (
+                    <Image src={item.data.image} alt={item.data.title} />
+                  ) : (
+                    <span>KompasKreator</span>
+                  )}
+                </div>
+                <h3>{item.data.title}</h3>
+              </a>
+            ))}
           </div>
         </section>
       )}
@@ -346,5 +338,14 @@ const postImg = getImgUrl(post.data);
       KompasKreator &copy; {new Date().getFullYear()} - All Rights Reserved.
     </footer>
   </div>
+
+  <script is:inline define:vars={{ baseUrl }}>
+    document.querySelectorAll('#articleBody a[href^="/"]').forEach((link) => {
+      const href = link.getAttribute('href');
+      if (href && !href.startsWith(baseUrl)) {
+        link.setAttribute('href', baseUrl + href);
+      }
+    });
+  </script>
 </body>
 </html>
