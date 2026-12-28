@@ -293,9 +293,9 @@ const SITE_BASE = '/kompas-kreator';
         {post.data.date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
       </div>
 
-      {post.data.image && (
+      {post.data.cover && (
         <figure class="hero-figure">
-          <Image src={post.data.image} alt={post.data.title} />
+          <Image src={post.data.cover} alt={post.data.title} />
           {post.data.description && (
             <figcaption class="hero-caption">{post.data.description}</figcaption>
           )}
@@ -320,8 +320,8 @@ const SITE_BASE = '/kompas-kreator';
             {relatedPosts.map((item) => (
               <a href={`${SITE_BASE}/${item.id}/`} class="grid-card">
                 <div class="grid-thumb">
-                  {item.data.image ? (
-                    <Image src={item.data.image} alt={item.data.title} />
+                  {item.data.cover ? (
+                    <Image src={item.data.cover} alt={item.data.title} />
                   ) : (
                     <span>KompasKreator</span>
                   )}
