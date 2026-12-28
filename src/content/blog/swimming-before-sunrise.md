@@ -1,11 +1,11 @@
 ---
-title: "Swimming before sunrise"
-description: "An early start on the coast, and the walk back along the cliff."
-author: Nadia Park
-date: 2026-11-28
+title: Swimming before sunrise
+category: Panduan
 cover: ../../assets/blog/coast.jpg
+description: An early start on the coast, and the walk back along the cliff.
+date: 2026-11-28
+author: Nadia Park
 ---
-
 We reached the water just before sunrise. By the time the first boat left the harbour, we were **already swimming**.
 
 - Pack a towel and something warm for the walk back.
