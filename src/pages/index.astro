@@ -5,17 +5,10 @@ const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 
-const headlinePost = posts[0];
-const subHeadlines = posts.slice(1, 4);
-const latestPosts = posts.slice(0, 15);
-const popularPosts = posts.slice(0, 5);
-
-const today = new Date().toLocaleDateString('id-ID', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
+const headline = posts[0];
+const subList = posts.slice(1, 4);
+const feedList = posts.slice(0, 15);
+const popularList = posts.slice(0, 5);
 ---
 
 <!doctype html>
@@ -24,403 +17,370 @@ const today = new Date().toLocaleDateString('id-ID', {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>KompasKreator.com - Berita Terkini & Panduan Kreator</title>
-  <meta name="description" content="Portal panduan praktis, ulasan aplikasi, dan informasi kreator digital terkini." />
+  <meta name="description" content="Portal panduan praktis, ulasan aplikasi, dan informasi kreator digital." />
 
   <!-- TEMPEL KODE VERIFIKASI / IKLAN HEAD DI SINI -->
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      background-color: #ffffff;
-      color: #222222;
-      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f2f2f2;
+      color: #111111;
+      line-height: 1.4;
     }
     a { text-decoration: none; color: inherit; }
     img { display: block; max-width: 100%; }
 
-    .container {
-      max-width: 1060px;
+    /* Container utama mirip layar Tribun */
+    .wrapper {
+      max-width: 980px;
       margin: 0 auto;
-      padding: 0 12px;
-    }
-
-    /* Top Strip Abu-abu Tipis Khas Tribun */
-    .top-strip {
-      background: #f5f5f5;
-      border-bottom: 1px solid #e5e5e5;
-      font-size: 11px;
-      color: #555;
-      padding: 5px 0;
-    }
-    .top-strip-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Header Logo & Search */
-    header {
       background: #ffffff;
-      padding: 14px 0;
-    }
-    .header-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand-wrap {
-      display: flex;
-      flex-direction: column;
-    }
-    .brand-logo {
-      font-size: 32px;
-      font-weight: 900;
-      letter-spacing: -1.2px;
-      color: #01579b;
-      line-height: 1;
-      font-family: "Arial Black", Impact, sans-serif;
-    }
-    .brand-logo span {
-      color: #d32f2f;
-    }
-    .brand-tagline {
-      font-size: 10px;
-      font-weight: 700;
-      color: #666;
-      letter-spacing: 0.5px;
-      margin-top: 3px;
-      text-transform: uppercase;
-    }
-    .search-box {
-      display: flex;
-      border: 1px solid #ccc;
-      border-radius: 3px;
-      overflow: hidden;
-      width: 260px;
-    }
-    .search-box input {
-      border: none;
-      padding: 7px 10px;
-      font-size: 12px;
-      width: 100%;
-      outline: none;
-    }
-    .search-box button {
-      background: #01579b;
-      color: #fff;
-      border: none;
-      padding: 0 12px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
+      min-height: 100vh;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
     }
 
-    /* Navbar Biru Khas Tribun */
-    nav.tribun-nav {
-      background: #01579b;
-      border-bottom: 3px solid #f57c00;
+    /* Header Khas Tribun */
+    .tribun-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid #e0e0e0;
       position: sticky;
       top: 0;
-      z-index: 999;
+      z-index: 100;
     }
-    .nav-menu {
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #01579b;
       display: flex;
-      list-style: none;
-      overflow-x: auto;
-      scrollbar-width: none;
+      align-items: center;
+      padding: 4px;
     }
-    .nav-menu::-webkit-scrollbar { display: none; }
-    .nav-menu li a {
+    .tribun-brand {
+      text-align: center;
+      line-height: 1;
+    }
+    .tribun-brand-text {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: #01579b;
+      font-family: "Arial Black", Impact, sans-serif;
+    }
+    .tribun-brand-text span {
+      color: #d32f2f;
+    }
+    .tribun-brand-line {
+      height: 3px;
+      background: linear-gradient(to right, #01579b 50%, #d32f2f 50%);
+      margin-top: 2px;
+    }
+
+    /* Drawer Menu Tersembunyi (3 Garis Datar) */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 998;
+    }
+    .drawer-overlay.open { display: block; }
+    .drawer-menu {
+      position: fixed;
+      top: 0;
+      left: -270px;
+      width: 260px;
+      height: 100%;
+      background: #ffffff;
+      z-index: 999;
+      transition: left 0.25s ease;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .drawer-menu.open { left: 0; }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #01579b;
+      margin-bottom: 12px;
+      font-weight: 800;
+      color: #01579b;
+    }
+    .drawer-list { list-style: none; }
+    .drawer-list li a {
       display: block;
+      padding: 10px 4px;
+      border-bottom: 1px solid #eeeeee;
+      font-weight: 700;
+      font-size: 14px;
+      color: #222;
+    }
+
+    /* Menu Kanal Horizontal Khas Tribun */
+    .kanal-bar {
+      background: #01579b;
       color: #ffffff;
+      display: flex;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      border-bottom: 3px solid #f57c00;
+    }
+    .kanal-bar::-webkit-scrollbar { display: none; }
+    .kanal-bar a {
+      padding: 9px 14px;
       font-size: 13px;
       font-weight: 700;
-      padding: 10px 14px;
-      white-space: nowrap;
-      transition: background 0.15s;
+      text-transform: uppercase;
     }
-    .nav-menu li a:hover, .nav-menu li a.active {
+    .kanal-bar a.active, .kanal-bar a:hover {
       background: #003c6c;
     }
 
-    /* Sub-nav / Trending Topics */
-    .trending-bar {
-      background: #f9f9f9;
-      border-bottom: 1px solid #e5e5e5;
-      padding: 7px 0;
-      margin-bottom: 16px;
-      font-size: 12px;
-    }
-    .trending-inner {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .trending-badge {
-      color: #d32f2f;
-      font-weight: 800;
-      text-transform: uppercase;
-      font-size: 11px;
-    }
-    .trending-links a {
-      color: #444;
-      margin-right: 12px;
-      font-weight: 600;
-    }
-    .trending-links a:hover { color: #01579b; }
-
-    /* Layout Utama 2 Kolom (Kiri 68%, Kanan 32%) */
-    .layout-grid {
+    /* Grid Desktop & Mobile */
+    .content-grid {
       display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 24px;
-      margin-bottom: 40px;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+      padding: 14px;
     }
 
-    /* Headline Besar (Foto dengan Judul Overlay Bawah Khas Tribun) */
-    .headline-hero {
-      position: relative;
-      background: #111;
-      border-radius: 3px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-    .headline-hero img {
-      width: 100%;
-      height: 360px;
-      object-fit: cover;
-      opacity: 0.9;
-    }
-    .headline-overlay {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(transparent, rgba(0,0,0,0.9) 45%);
-      padding: 40px 18px 16px;
+    /* Headline Utama Persis Tribun */
+    .headline-card {
+      background: #002f6c;
       color: #ffffff;
+      margin-bottom: 14px;
+      border-radius: 2px;
+      overflow: hidden;
     }
-    .headline-tag {
+    .headline-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+    }
+    .headline-body {
+      padding: 12px 14px 14px;
+    }
+    .headline-label {
+      display: inline-block;
       background: #d32f2f;
-      color: #fff;
+      color: #ffffff;
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2px 6px;
       text-transform: uppercase;
-      display: inline-block;
       margin-bottom: 6px;
     }
-    .headline-hero h1 {
-      font-size: 22px;
+    .headline-title {
+      font-size: 19px;
       font-weight: 800;
       line-height: 1.3;
       margin-bottom: 6px;
     }
-    .headline-hero:hover h1 {
-      text-decoration: underline;
-    }
-    .headline-time {
+    .headline-meta {
       font-size: 11px;
-      color: #ccc;
+      color: #bbdefb;
     }
 
-    /* 3 Kartu Berita Utama di Bawah Headline */
-    .sub-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 2px solid #01579b;
-    }
-    .sub-item img {
-      width: 100%;
-      height: 105px;
-      object-fit: cover;
-      border-radius: 2px;
-      margin-bottom: 6px;
-    }
-    .sub-item h3 {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #222;
-    }
-    .sub-item:hover h3 { color: #01579b; }
-
-    /* Header Section Khas Tribun */
-    .tribun-heading {
-      font-size: 16px;
+    /* Judul Section Garis Biru-Merah */
+    .sec-head {
+      font-size: 15px;
       font-weight: 900;
       color: #01579b;
       text-transform: uppercase;
       border-bottom: 2px solid #e0e0e0;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
+      padding-bottom: 5px;
+      margin: 16px 0 12px;
       position: relative;
     }
-    .tribun-heading::after {
+    .sec-head::after {
       content: "";
       position: absolute;
-      bottom: -2px;
       left: 0;
-      width: 75px;
+      bottom: -2px;
+      width: 65px;
       height: 2px;
       background: #d32f2f;
     }
 
-    /* Daftar Berita Terkini (List Padat Khas Tribun) */
-    .feed-item {
+    /* Daftar Berita Rapat Khas Tribun */
+    .news-row {
       display: flex;
-      gap: 14px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
       border-bottom: 1px solid #eeeeee;
     }
-    .feed-thumb {
-      width: 165px;
-      height: 105px;
+    .news-img {
+      width: 120px;
+      height: 82px;
       flex-shrink: 0;
-      background: #f0f0f0;
-      overflow: hidden;
+      background: #e9e9e9;
       border-radius: 2px;
+      overflow: hidden;
     }
-    .feed-thumb img {
+    .news-img img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .feed-content {
+    .news-text {
       flex: 1;
     }
-    .feed-cat {
-      font-size: 11px;
-      font-weight: 700;
-      color: #d32f2f;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-      display: block;
-    }
-    .feed-title {
-      font-size: 16px;
+    .news-title {
+      font-size: 14.5px;
       font-weight: 700;
       line-height: 1.35;
-      color: #111;
+      color: #111111;
       margin-bottom: 5px;
       display: block;
     }
-    .feed-title:hover { color: #01579b; }
-    .feed-desc {
-      font-size: 12.5px;
-      color: #666;
-      line-height: 1.4;
-      margin-bottom: 6px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .feed-date {
+    .news-title:hover { color: #01579b; }
+    .news-info {
       font-size: 11px;
-      color: #888;
+      color: #777777;
+    }
+    .news-cat {
+      color: #d32f2f;
+      font-weight: 700;
+      margin-right: 6px;
     }
 
-    /* Sidebar Kanan: Populer */
-    .sidebar-widget {
-      margin-bottom: 24px;
-    }
-    .populer-item {
+    /* Sidebar Populer */
+    .pop-row {
       display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      padding: 10px 0;
+      gap: 10px;
+      padding: 9px 0;
       border-bottom: 1px solid #eeeeee;
+      align-items: flex-start;
     }
-    .populer-rank {
-      font-size: 24px;
+    .pop-num {
+      font-size: 22px;
       font-weight: 900;
-      color: #b0bec5;
+      font-style: italic;
+      color: #01579b;
       line-height: 1;
       min-width: 22px;
-      font-style: italic;
     }
-    .populer-item:nth-child(1) .populer-rank,
-    .populer-item:nth-child(2) .populer-rank,
-    .populer-item:nth-child(3) .populer-rank {
-      color: #01579b;
-    }
-    .populer-link {
+    .pop-link {
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1.35;
-      color: #222;
+      color: #222222;
     }
-    .populer-link:hover { color: #01579b; }
 
     /* Slot Iklan */
-    .ad-placeholder {
-      background: #f8f9fa;
-      border: 1px dashed #d0d7de;
-      color: #888;
-      font-size: 11px;
+    .ad-slot {
+      background: #f7f7f7;
+      border: 1px dashed #cccccc;
       text-align: center;
-      padding: 14px;
-      margin-bottom: 16px;
+      font-size: 11px;
+      color: #888888;
+      padding: 12px;
+      margin: 12px 0;
     }
 
-    /* Footer Khas Tribun */
-    footer {
+    /* Footer */
+    .tribun-footer {
       background: #f5f5f5;
       border-top: 3px solid #01579b;
-      padding: 28px 0;
+      padding: 20px 14px;
+      text-align: center;
       font-size: 12px;
-      color: #555;
-    }
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
+      color: #666666;
     }
 
-    /* Tampilan HP (Mobile View Persis Tribun) */
     @media (max-width: 768px) {
-      .layout-grid { grid-template-columns: 1fr; }
-      .search-box { display: none; }
-      .headline-hero img { height: 230px; }
-      .headline-hero h1 { font-size: 18px; }
-      .sub-grid { grid-template-columns: 1fr; gap: 10px; }
-      .sub-item {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        border-bottom: 1px solid #eee;
-        padding-bottom: 8px;
+      .content-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
       }
-      .sub-item img { width: 95px; height: 65px; margin-bottom: 0; flex-shrink: 0; }
-      .feed-thumb { width: 115px; height: 80px; }
-      .feed-title { font-size: 14px; }
-      .feed-desc { display: none; }
+      .headline-card img { height: 215px; }
+      .headline-title { font-size: 17px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Date Bar -->
-  <div class="top-strip">
-    <div class="container top-strip-inner">
-      <span>{today}</span>
-      <span>Portal Berita & Panduan Kreator Digital</span>
+  <!-- Menu Samping Tersembunyi -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer-menu" id="drawerMenu">
+    <div class="drawer-header">
+      <span>KANAL BERITA</span>
+      <button class="icon-btn" id="closeMenuBtn" aria-label="Tutup Menu">✕</button>
     </div>
-  </div>
+    <ul class="drawer-list">
+      <li><a href="/">Beranda</a></li>
+      <li><a href="#terkini">Berita Terkini</a></li>
+      <li><a href="#populer">Terpopuler</a></li>
+      <li><a href="#aplikasi">Aplikasi Kreator</a></li>
+      <li><a href="#panduan">Panduan & Tips</a></li>
+    </ul>
+  </aside>
 
-  <!-- Header Utama -->
-  <header>
-    <div class="container header-inner">
-      <a href="/" class="brand-wrap">
-        <div class="brand-logo">Kompas<span>Kreator</span></div>
+  <div class="wrapper">
+    <!-- Header Utama -->
+    <header class="tribun-header">
+      <button class="icon-btn" id="openMenuBtn" aria-label="Buka Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <a href="/" class="tribun-brand">
+        <div class="tribun-brand-text">Kompas<span>Kreator</span></div>
+        <div class="tribun-brand-line"></div>
+      </a>
+
+      <a href="#terkini" class="icon-btn" aria-label="Cari">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </a>
+    </header>
+
+    <!-- Bilah Navigasi Kanal -->
+    <nav class="kanal-bar">
+      <a href="/" class="active">Home</a>
+      <a href="#terkini">News</a>
+      <a href="#aplikasi">Aplikasi</a>
+      <a href="#panduan">Tutorial</a>
+      <a href="#populer">Populer</a>
+    </nav>
+
+    <!-- Konten Utama -->
+    <div class="content-grid">
+      <main>
+        <!-- Headline Utama (Kotak Biru Tua Khas Tribun) -->
+        {headline && (
+          <article class="headline-card">
+            <a href={`/${headline.id}/`}>
+              {headline.data.image && (
+                <img src={headline.data.image.src || headline.data.image} alt={headline.data.title} />
+              )}
+              <div class="headline-body">
+                <span class="headline-label">Berita Utama</span>
+                <h1 class="headline-title">{headline.data.title}</h1>
+                <div class="headline-meta">
+                  {headline.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </div>
+              </div>
+            </a>
+          </article>
+        )}
+
+        <!-- Sub-Headline -->
+        {subList.map((post) => (
+          <article class="news-row">
+            <a href={`/${post.id}/`} class="news-img">
