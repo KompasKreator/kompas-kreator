@@ -5,6 +5,9 @@ import { Image } from 'astro:assets';
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+
+const headlinePost = posts[0];
+const regularPosts = posts.slice(1);
 ---
 
 <!doctype html>
@@ -34,11 +37,7 @@ const posts = (await getCollection('blog')).sort(
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             Beranda
           </a>
-          <a href="/kompas-kreator/#terbaru">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-            Aplikasi
-          </a>
-          <a href="/kompas-kreator/#terbaru">
+          <a href="/kompas-kreator/#artikel">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
             Panduan
           </a>
@@ -46,15 +45,43 @@ const posts = (await getCollection('blog')).sort(
       </div>
     </header>
 
-    <main class="container" id="terbaru">
-      <div class="section-head">
-        <h2>Artikel & Ulasan Terbaru</h2>
+    <main class="container">
+      <!-- HEADLINE UTAMA (ARTIKEL PALING BARU) -->
+      {headlinePost && (
+        <section class="headline-section">
+          <article class="headline-card">
+            <a href={`/kompas-kreator/${headlinePost.id}/`} class="headline-thumb">
+              {headlinePost.data.cover ? (
+                <Image src={headlinePost.data.cover} alt={headlinePost.data.title} width={800} />
+              ) : (
+                <div class="no-thumb">Kompas Kreator</div>
+              )}
+            </a>
+            <div class="headline-body">
+              <span class="badge-headline">HEADLINE TERBARU</span>
+              <h1 class="headline-title">
+                <a href={`/kompas-kreator/${headlinePost.id}/`}>{headlinePost.data.title}</a>
+              </h1>
+              {headlinePost.data.description && (
+                <p class="headline-desc">{headlinePost.data.description}</p>
+              )}
+              <time class="card-date" datetime={headlinePost.data.date.toISOString().slice(0, 10)}>
+                {headlinePost.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+              </time>
+            </div>
+          </article>
+        </section>
+      )}
+
+      <!-- SLOT IKLAN TENGAH BERANDA (OPSIONAL) -->
+
+      <!-- ARTIKEL BIASA DI BAWAH HEADLINE -->
+      <div class="section-head" id="artikel">
+        <h2>Artikel Lainnya</h2>
       </div>
 
-      <!-- SLOT IKLAN ATAS BERANDA (OPSIONAL) -->
-
       <div class="post-grid">
-        {posts.map((post) => (
+        {regularPosts.map((post) => (
           <article class="post-card">
             <a href={`/kompas-kreator/${post.id}/`} class="card-thumb">
               {post.data.cover ? (
@@ -94,12 +121,29 @@ const posts = (await getCollection('blog')).sort(
       .brand-icon { display: inline-flex; align-items: center; justify-content: center; background: #2563eb; color: #ffffff; width: 34px; height: 34px; border-radius: 8px; }
       .brand-text strong { color: #2563eb; }
 
-      .main-nav { display: flex; gap: 1.1rem; font-size: 0.9rem; font-weight: 600; color: #334155; }
+      .main-nav { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: 0.9rem; font-weight: 600; color: #334155; }
       .main-nav a { display: inline-flex; align-items: center; gap: 0.35rem; transition: color 0.15s; }
       .main-nav a:hover { color: #2563eb; }
 
-      .section-head { margin: 1.75rem 0 1.25rem; border-left: 4px solid #2563eb; padding-left: 0.75rem; }
-      .section-head h2 { font-size: 1.2rem; font-weight: 700; color: #1e293b; }
+      /* Gaya Headline Utama */
+      .headline-section { margin-top: 1.5rem; }
+      .headline-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: 1.25fr 1fr; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
+      .headline-thumb { display: block; aspect-ratio: 16 / 10; background: #e2e8f0; overflow: hidden; }
+      .headline-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .headline-body { padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
+      .badge-headline { display: inline-block; width: fit-content; background: #eff6ff; color: #2563eb; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; padding: 0.25rem 0.6rem; border-radius: 6px; }
+      .headline-title { font-size: clamp(1.3rem, 2.5vw, 1.65rem); font-weight: 800; line-height: 1.25; color: #0f172a; }
+      .headline-title a:hover { color: #2563eb; }
+      .headline-desc { font-size: 0.92rem; color: #475569; line-height: 1.5; }
+
+      @media (max-width: 720px) {
+        .headline-card { grid-template-columns: 1fr; }
+        .headline-body { padding: 1.15rem; }
+      }
+
+      /* Gaya Artikel Biasa */
+      .section-head { margin: 2rem 0 1.25rem; border-left: 4px solid #2563eb; padding-left: 0.75rem; }
+      .section-head h2 { font-size: 1.15rem; font-weight: 700; color: #1e293b; }
 
       .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 3rem; }
       .post-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s; }
