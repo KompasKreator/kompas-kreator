@@ -1,13 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
 
-const headlinePost = posts[0];
-const regularPosts = posts.slice(1);
+const { post } = Astro.props;
+const { Content } = await render(post);
 ---
 
 <!doctype html>
@@ -15,149 +19,90 @@ const regularPosts = posts.slice(1);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kompas Kreator — Panduan & Ulasan Aplikasi Kreator</title>
-    <meta name="description" content="Kumpulan ulasan aplikasi, tutorial konten, dan panduan praktis untuk kreator digital." />
+    <title>{post.data.title} — KompasKreator</title>
+    {post.data.description && <meta name="description" content={post.data.description} />}
     <!-- TEMPEL KODE VERIFIKASI / IKLAN HEAD DI SINI -->
   </head>
   <body>
     <header class="site-header">
-      <div class="container header-inner">
-        <a href="/kompas-kreator/" class="brand">
-          <span class="brand-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="10" />
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-            </svg>
-          </span>
-          <span class="brand-text">Kompas<strong>Kreator</strong></span>
-        </a>
-
+      <div class="container">
+        <div class="header-top">
+          <a href="/kompas-kreator/" class="brand">
+            kompas<span>kreator</span>
+          </a>
+        </div>
         <nav class="main-nav">
-          <a href="/kompas-kreator/">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            Beranda
-          </a>
-          <a href="/kompas-kreator/#artikel">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            Panduan
-          </a>
+          <a href="/kompas-kreator/">Beranda</a>
+          <a href="/kompas-kreator/#artikel">Panduan</a>
         </nav>
       </div>
     </header>
 
-    <main class="container">
-      <!-- HEADLINE UTAMA (ARTIKEL PALING BARU) -->
-      {headlinePost && (
-        <section class="headline-section">
-          <article class="headline-card">
-            <a href={`/kompas-kreator/${headlinePost.id}/`} class="headline-thumb">
-              {headlinePost.data.cover ? (
-                <Image src={headlinePost.data.cover} alt={headlinePost.data.title} width={800} />
-              ) : (
-                <div class="no-thumb">Kompas Kreator</div>
-              )}
-            </a>
-            <div class="headline-body">
-              <span class="badge-headline">HEADLINE TERBARU</span>
-              <h1 class="headline-title">
-                <a href={`/kompas-kreator/${headlinePost.id}/`}>{headlinePost.data.title}</a>
-              </h1>
-              {headlinePost.data.description && (
-                <p class="headline-desc">{headlinePost.data.description}</p>
-              )}
-              <time class="card-date" datetime={headlinePost.data.date.toISOString().slice(0, 10)}>
-                {headlinePost.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
-              </time>
-            </div>
-          </article>
-        </section>
-      )}
+    <main class="container article-wrap">
+      <a href="/kompas-kreator/" class="back-link">&larr; Kembali ke Beranda</a>
 
-      <!-- SLOT IKLAN TENGAH BERANDA (OPSIONAL) -->
+      <article>
+        <span class="badge-pill">PANDUAN</span>
+        <h1 class="article-title">{post.data.title}</h1>
+        <div class="article-meta">
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>
+            {post.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+          </time>
+          {post.data.author && <span> &bull; Oleh {post.data.author}</span>}
+        </div>
 
-      <!-- ARTIKEL BIASA DI BAWAH HEADLINE -->
-      <div class="section-head" id="artikel">
-        <h2>Artikel Lainnya</h2>
-      </div>
+        <!-- SLOT IKLAN ATAS ARTIKEL (TEMPEL KODE IKLAN DI SINI) -->
 
-      <div class="post-grid">
-        {regularPosts.map((post) => (
-          <article class="post-card">
-            <a href={`/kompas-kreator/${post.id}/`} class="card-thumb">
-              {post.data.cover ? (
-                <Image src={post.data.cover} alt={post.data.title} width={640} />
-              ) : (
-                <div class="no-thumb">Kompas Kreator</div>
-              )}
-            </a>
-            <div class="card-body">
-              <time class="card-date" datetime={post.data.date.toISOString().slice(0, 10)}>
-                {post.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
-              </time>
-              <h3 class="card-title">
-                <a href={`/kompas-kreator/${post.id}/`}>{post.data.title}</a>
-              </h3>
-            </div>
-          </article>
-        ))}
-      </div>
+        {post.data.cover && (
+          <div class="article-cover">
+            <Image src={post.data.cover} alt={post.data.title} width={720} />
+          </div>
+        )}
+
+        <div class="article-content">
+          <Content />
+        </div>
+
+        <!-- SLOT IKLAN BAWAH ARTIKEL (TEMPEL KODE IKLAN DI SINI) -->
+      </article>
     </main>
 
     <footer class="site-footer">
       <div class="container">
-        <p>&copy; 2026 Kompas Kreator. Semua hak dilindungi.</p>
+        <p>&copy; 2026 KompasKreator</p>
       </div>
     </footer>
 
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.5; }
+      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #111827; line-height: 1.65; }
       a { color: inherit; text-decoration: none; }
-      .container { max-width: 960px; margin: 0 auto; padding: 0 1rem; }
+      .container { max-width: 640px; margin: 0 auto; padding: 0 1rem; }
 
-      .site-header { background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
-      .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-top: 0.85rem; padding-bottom: 0.85rem; gap: 0.75rem; }
-      .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; letter-spacing: -0.02em; color: #0f172a; }
-      .brand-icon { display: inline-flex; align-items: center; justify-content: center; background: #2563eb; color: #ffffff; width: 34px; height: 34px; border-radius: 8px; }
-      .brand-text strong { color: #2563eb; }
+      .site-header { background: #ffffff; border-bottom: 3px solid #e5e7eb; position: sticky; top: 0; z-index: 20; }
+      .header-top { padding: 0.85rem 0 0.6rem; }
+      .brand { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; color: #b91c1c; }
+      .brand span { color: #991b1b; }
+      .main-nav { display: flex; gap: 1.5rem; padding-bottom: 0.65rem; font-size: 0.95rem; font-weight: 700; color: #111827; }
+      .main-nav a:hover { color: #b91c1c; }
 
-      .main-nav { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: 0.9rem; font-weight: 600; color: #334155; }
-      .main-nav a { display: inline-flex; align-items: center; gap: 0.35rem; transition: color 0.15s; }
-      .main-nav a:hover { color: #2563eb; }
+      .article-wrap { margin-top: 1.25rem; margin-bottom: 3rem; }
+      .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 700; color: #991b1b; }
+      .badge-pill { display: inline-block; background: #991b1b; color: #ffffff; font-size: 0.68rem; font-weight: 800; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase; margin-bottom: 0.6rem; }
+      .article-title { font-size: 1.55rem; font-weight: 800; line-height: 1.25; color: #111827; margin-bottom: 0.5rem; }
+      .article-meta { font-size: 0.82rem; color: #6b7280; margin-bottom: 1.15rem; }
+      .article-cover { margin: 1rem 0 1.4rem; border-radius: 12px; overflow: hidden; }
+      .article-cover img { width: 100%; height: auto; display: block; }
 
-      /* Gaya Headline Utama */
-      .headline-section { margin-top: 1.5rem; }
-      .headline-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: 1.25fr 1fr; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
-      .headline-thumb { display: block; aspect-ratio: 16 / 10; background: #e2e8f0; overflow: hidden; }
-      .headline-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .headline-body { padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; gap: 0.65rem; }
-      .badge-headline { display: inline-block; width: fit-content; background: #eff6ff; color: #2563eb; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; padding: 0.25rem 0.6rem; border-radius: 6px; }
-      .headline-title { font-size: clamp(1.3rem, 2.5vw, 1.65rem); font-weight: 800; line-height: 1.25; color: #0f172a; }
-      .headline-title a:hover { color: #2563eb; }
-      .headline-desc { font-size: 0.92rem; color: #475569; line-height: 1.5; }
+      .article-content :global(h2) { font-size: 1.25rem; font-weight: 800; margin: 1.6rem 0 0.65rem; color: #111827; }
+      .article-content :global(h3) { font-size: 1.1rem; font-weight: 700; margin: 1.3rem 0 0.5rem; color: #1f2937; }
+      .article-content :global(p) { margin-bottom: 1.05rem; font-size: 1rem; color: #1f2937; }
+      .article-content :global(ul), .article-content :global(ol) { margin: 0 0 1.05rem 1.35rem; }
+      .article-content :global(li) { margin-bottom: 0.4rem; }
+      .article-content :global(a) { color: #b91c1c; text-decoration: underline; }
+      .article-content :global(img) { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
 
-      @media (max-width: 720px) {
-        .headline-card { grid-template-columns: 1fr; }
-        .headline-body { padding: 1.15rem; }
-      }
-
-      /* Gaya Artikel Biasa */
-      .section-head { margin: 2rem 0 1.25rem; border-left: 4px solid #2563eb; padding-left: 0.75rem; }
-      .section-head h2 { font-size: 1.15rem; font-weight: 700; color: #1e293b; }
-
-      .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 3rem; }
-      .post-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s; }
-      .post-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06); }
-      .card-thumb { display: block; aspect-ratio: 16 / 9; background: #e2e8f0; overflow: hidden; }
-      .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .no-thumb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #64748b; }
-
-      .card-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
-      .card-date { font-size: 0.78rem; color: #64748b; }
-      .card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.35; color: #0f172a; }
-      .card-title a:hover { color: #2563eb; }
-
-      .site-footer { background: #ffffff; border-top: 1px solid #e2e8f0; padding: 1.5rem 0; text-align: center; font-size: 0.85rem; color: #64748b; }
+      .site-footer { border-top: 1px solid #e5e7eb; padding: 1.25rem 0; text-align: center; font-size: 0.82rem; color: #6b7280; }
     </style>
   </body>
 </html>
