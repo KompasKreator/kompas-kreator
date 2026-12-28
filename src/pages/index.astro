@@ -1,17 +1,13 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 
-export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
-}
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const headlinePost = posts[0];
+const regularPosts = posts.slice(1);
 ---
 
 <!doctype html>
@@ -19,8 +15,8 @@ const { Content } = await render(post);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{post.data.title} — KompasKreator</title>
-    {post.data.description && <meta name="description" content={post.data.description} />}
+    <title>KompasKreator — Panduan & Ulasan Aplikasi</title>
+    <meta name="description" content="Portal panduan praktis, ulasan aplikasi, dan informasi kreator digital." />
     <!-- TEMPEL KODE VERIFIKASI / IKLAN HEAD DI SINI -->
   </head>
   <body>
@@ -30,41 +26,82 @@ const { Content } = await render(post);
           <a href="/kompas-kreator/" class="brand">
             kompas<span>kreator</span>
           </a>
+          <div class="header-icons">
+            <span title="Pengaturan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <a href="#artikel" title="Cari">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </a>
+            <span title="Info">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </span>
+          </div>
         </div>
+
         <nav class="main-nav">
-          <a href="/kompas-kreator/">Beranda</a>
+          <a href="/kompas-kreator/" class="active">Beranda</a>
+          <a href="/kompas-kreator/#artikel">Aplikasi</a>
           <a href="/kompas-kreator/#artikel">Panduan</a>
         </nav>
       </div>
     </header>
 
-    <main class="container article-wrap">
-      <a href="/kompas-kreator/" class="back-link">&larr; Kembali ke Beranda</a>
+    <main class="container">
+      {headlinePost && (
+        <section class="headline-section">
+          <article class="headline-card">
+            <a href={`/kompas-kreator/${headlinePost.id}/`} class="headline-image-wrap">
+              <span class="badge-pill badge-overlay">APLIKASI</span>
+              {headlinePost.data.cover ? (
+                <Image src={headlinePost.data.cover} alt={headlinePost.data.title} width={720} />
+              ) : (
+                <div class="no-thumb">Kompas Kreator</div>
+              )}
+            </a>
+            <div class="headline-footer">
+              <h1 class="headline-title">
+                <a href={`/kompas-kreator/${headlinePost.id}/`}>{headlinePost.data.title}</a>
+              </h1>
+              <div class="headline-meta">
+                <time datetime={headlinePost.data.date.toISOString().slice(0, 10)}>
+                  {headlinePost.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+                </time>
+                <span class="dash-accent"></span>
+              </div>
+            </div>
+          </article>
+        </section>
+      )}
 
-      <article>
-        <span class="badge-pill">PANDUAN</span>
-        <h1 class="article-title">{post.data.title}</h1>
-        <div class="article-meta">
-          <time datetime={post.data.date.toISOString().slice(0, 10)}>
-            {post.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
-          </time>
-          {post.data.author && <span> &bull; Oleh {post.data.author}</span>}
+      <!-- SLOT IKLAN TENGAH BERANDA (OPSIONAL) -->
+
+      <section class="list-section" id="artikel">
+        <h2 class="section-title">Artikel Lainnya</h2>
+
+        <div class="article-list">
+          {regularPosts.map((post) => (
+            <article class="list-item">
+              <a href={`/kompas-kreator/${post.id}/`} class="list-thumb">
+                {post.data.cover ? (
+                  <Image src={post.data.cover} alt={post.data.title} width={300} />
+                ) : (
+                  <div class="no-thumb-small">KK</div>
+                )}
+              </a>
+              <div class="list-content">
+                <span class="badge-pill">PANDUAN</span>
+                <h3 class="list-title">
+                  <a href={`/kompas-kreator/${post.id}/`}>{post.data.title}</a>
+                </h3>
+                <time class="list-date" datetime={post.data.date.toISOString().slice(0, 10)}>
+                  {post.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+                </time>
+              </div>
+            </article>
+          ))}
         </div>
-
-        <!-- SLOT IKLAN ATAS ARTIKEL (TEMPEL KODE IKLAN DI SINI) -->
-
-        {post.data.cover && (
-          <div class="article-cover">
-            <Image src={post.data.cover} alt={post.data.title} width={720} />
-          </div>
-        )}
-
-        <div class="article-content">
-          <Content />
-        </div>
-
-        <!-- SLOT IKLAN BAWAH ARTIKEL (TEMPEL KODE IKLAN DI SINI) -->
-      </article>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -75,32 +112,44 @@ const { Content } = await render(post);
 
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #111827; line-height: 1.65; }
+      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #111827; line-height: 1.45; }
       a { color: inherit; text-decoration: none; }
       .container { max-width: 640px; margin: 0 auto; padding: 0 1rem; }
 
       .site-header { background: #ffffff; border-bottom: 3px solid #e5e7eb; position: sticky; top: 0; z-index: 20; }
-      .header-top { padding: 0.85rem 0 0.6rem; }
+      .header-top { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 0 0.6rem; }
       .brand { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; color: #b91c1c; }
       .brand span { color: #991b1b; }
+      .header-icons { display: flex; align-items: center; gap: 0.9rem; color: #1f2937; }
+
       .main-nav { display: flex; gap: 1.5rem; padding-bottom: 0.65rem; font-size: 0.95rem; font-weight: 700; color: #111827; }
-      .main-nav a:hover { color: #b91c1c; }
+      .main-nav a:hover, .main-nav a.active { color: #b91c1c; }
 
-      .article-wrap { margin-top: 1.25rem; margin-bottom: 3rem; }
-      .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 700; color: #991b1b; }
-      .badge-pill { display: inline-block; background: #991b1b; color: #ffffff; font-size: 0.68rem; font-weight: 800; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase; margin-bottom: 0.6rem; }
-      .article-title { font-size: 1.55rem; font-weight: 800; line-height: 1.25; color: #111827; margin-bottom: 0.5rem; }
-      .article-meta { font-size: 0.82rem; color: #6b7280; margin-bottom: 1.15rem; }
-      .article-cover { margin: 1rem 0 1.4rem; border-radius: 12px; overflow: hidden; }
-      .article-cover img { width: 100%; height: auto; display: block; }
+      .badge-pill { display: inline-block; background: #991b1b; color: #ffffff; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase; width: fit-content; }
 
-      .article-content :global(h2) { font-size: 1.25rem; font-weight: 800; margin: 1.6rem 0 0.65rem; color: #111827; }
-      .article-content :global(h3) { font-size: 1.1rem; font-weight: 700; margin: 1.3rem 0 0.5rem; color: #1f2937; }
-      .article-content :global(p) { margin-bottom: 1.05rem; font-size: 1rem; color: #1f2937; }
-      .article-content :global(ul), .article-content :global(ol) { margin: 0 0 1.05rem 1.35rem; }
-      .article-content :global(li) { margin-bottom: 0.4rem; }
-      .article-content :global(a) { color: #b91c1c; text-decoration: underline; }
-      .article-content :global(img) { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+      .headline-section { margin-top: 1.25rem; }
+      .headline-card { border-radius: 14px; overflow: hidden; background: #0a0a0a; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+      .headline-image-wrap { position: relative; display: block; aspect-ratio: 4 / 3; background: #e5e7eb; overflow: hidden; }
+      .headline-image-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .badge-overlay { position: absolute; top: 0.85rem; left: 0.85rem; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+
+      .headline-footer { background: #0a0a0a; color: #ffffff; padding: 1.1rem 1.15rem 1.2rem; }
+      .headline-title { font-size: 1.25rem; font-weight: 800; line-height: 1.3; margin-bottom: 0.75rem; color: #ffffff; }
+      .headline-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #9ca3af; }
+      .dash-accent { width: 14px; height: 3px; background: #ffffff; border-radius: 2px; display: inline-block; }
+
+      .list-section { margin-top: 1.75rem; margin-bottom: 2.5rem; }
+      .section-title { font-size: 1.25rem; font-weight: 800; color: #111827; margin-bottom: 1.1rem; }
+      .article-list { display: flex; flex-direction: column; gap: 1.15rem; }
+      .list-item { display: flex; gap: 0.9rem; align-items: flex-start; }
+      .list-thumb { flex-shrink: 0; width: 108px; height: 108px; border-radius: 12px; overflow: hidden; background: #f3f4f6; display: block; }
+      .list-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .no-thumb-small { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #9ca3af; }
+
+      .list-content { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; min-width: 0; }
+      .list-title { font-size: 1rem; font-weight: 700; line-height: 1.35; color: #111827; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .list-title a:hover { color: #b91c1c; }
+      .list-date { font-size: 0.78rem; color: #6b7280; margin-top: 0.1rem; }
 
       .site-footer { border-top: 1px solid #e5e7eb; padding: 1.25rem 0; text-align: center; font-size: 0.82rem; color: #6b7280; }
     </style>
