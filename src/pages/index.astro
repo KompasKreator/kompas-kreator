@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -7,13 +8,7 @@ const posts = (await getCollection('blog')).sort(
 
 const headline = posts[0];
 const gridPosts = posts.slice(1);
-
-// Helper aman untuk mengambil URL gambar apapun nama field-nya
-function getImgUrl(data) {
-  const raw = data?.image || data?.cover || data?.heroImage || data?.thumbnail;
-  if (!raw) return null;
-  return typeof raw === 'string' ? raw : raw.src;
-}
+const SITE_BASE = '/kompas-kreator';
 ---
 
 <!doctype html>
@@ -21,7 +16,7 @@ function getImgUrl(data) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KompasKreator.com — Aplikasi & Panduan Kreator</title>
+  <title>KompasKreator — Aplikasi & Panduan Kreator</title>
   <meta name="description" content="Portal panduan praktis, ulasan aplikasi, dan informasi kreator digital." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,7 +35,6 @@ function getImgUrl(data) {
       min-height: 100vh;
     }
 
-    /* Header Persis Tribun Mobile */
     .top-header {
       display: flex;
       align-items: center;
@@ -53,7 +47,7 @@ function getImgUrl(data) {
       z-index: 100;
     }
     .logo-tribun {
-      font-size: 23px;
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: -0.8px;
       color: #01579b;
@@ -61,13 +55,7 @@ function getImgUrl(data) {
       display: flex;
       align-items: baseline;
     }
-    .logo-tribun span {
-      color: #d32f2f;
-      font-size: 15px;
-      font-family: Arial, sans-serif;
-      font-weight: 800;
-      margin-left: 1px;
-    }
+    .logo-tribun span { color: #d32f2f; }
     .header-right {
       display: flex;
       align-items: center;
@@ -100,7 +88,6 @@ function getImgUrl(data) {
       padding: 2px;
     }
 
-    /* Drawer Menu Samping */
     .drawer-bg {
       display: none;
       position: fixed;
@@ -140,11 +127,9 @@ function getImgUrl(data) {
       font-size: 15px;
       color: #111111;
     }
-    .drawer-nav li a:hover { color: #01579b; }
 
     .main-pad { padding: 14px; }
 
-    /* 1. Headline Utama (Tinggi Tetap + Gradasi Biru Persis Tribun) */
     .hero-card {
       position: relative;
       border-radius: 10px;
@@ -175,16 +160,13 @@ function getImgUrl(data) {
       line-height: 1.32;
     }
 
-    /* 2. Grid 2 Kolom Menyusun ke Bawah */
     .two-col-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 14px 12px;
       margin-bottom: 20px;
     }
-    .grid-card {
-      display: block;
-    }
+    .grid-card { display: block; }
     .grid-thumb {
       width: 100%;
       aspect-ratio: 16 / 10;
@@ -227,25 +209,25 @@ function getImgUrl(data) {
   </style>
 </head>
 <body>
-  <div class="drawer-bg" id="drawerBg"></div>
+  <div class="drawer-bg" id="drawerBg" onclick="document.getElementById('drawerPanel').classList.remove('active');this.classList.remove('active');"></div>
   <aside class="drawer-panel" id="drawerPanel">
     <div class="drawer-top">
       <span>MENU</span>
-      <button class="burger-btn" id="closeDrawer" type="button">✕</button>
+      <button class="burger-btn" type="button" onclick="document.getElementById('drawerPanel').classList.remove('active');document.getElementById('drawerBg').classList.remove('active');">✕</button>
     </div>
     <ul class="drawer-nav">
-      <li><a href="/">Beranda</a></li>
-      <li><a href="#aplikasi">Aplikasi</a></li>
-      <li><a href="#panduan">Panduan</a></li>
+      <li><a href={`${SITE_BASE}/`}>Beranda</a></li>
+      <li><a href={`${SITE_BASE}/#aplikasi`} onclick="document.getElementById('drawerPanel').classList.remove('active');document.getElementById('drawerBg').classList.remove('active');">Aplikasi</a></li>
+      <li><a href={`${SITE_BASE}/#panduan`} onclick="document.getElementById('drawerPanel').classList.remove('active');document.getElementById('drawerBg').classList.remove('active');">Panduan</a></li>
     </ul>
   </aside>
 
   <div class="app-wrap">
     <header class="top-header">
-      <a href="/" class="logo-tribun">KompasKreator<span>.com</span></a>
+      <a href={`${SITE_BASE}/`} class="logo-tribun">Kompas<span>Kreator</span></a>
       <div class="header-right">
-        <a href="#aplikasi" class="live-badge">LIVE <span class="live-dot"></span></a>
-        <button class="burger-btn" id="openDrawer" type="button" aria-label="Menu">
+        <a href={`${SITE_BASE}/#aplikasi`} class="live-badge">LIVE <span class="live-dot"></span></a>
+        <button class="burger-btn" type="button" aria-label="Menu" onclick="document.getElementById('drawerPanel').classList.add('active');document.getElementById('drawerBg').classList.add('active');">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -256,54 +238,38 @@ function getImgUrl(data) {
     </header>
 
     <main class="main-pad">
-      {headline && (() => {
-        const heroImg = getImgUrl(headline.data);
-        return (
-          <a href={`/kompas-kreator/${headline.id}/`} class="hero-card">
-            {heroImg && <img src={heroImg} alt={headline.data.title} />}
-            <div class="hero-gradient">
-              <h1>{headline.data.title}</h1>
-            </div>
-          </a>
-        );
-      })()}
+      {headline && (
+        <a href={`${SITE_BASE}/${headline.id}/`} class="hero-card">
+          {headline.data.image && (
+            <Image src={headline.data.image} alt={headline.data.title} />
+          )}
+          <div class="hero-gradient">
+            <h1>{headline.data.title}</h1>
+          </div>
+        </a>
+      )}
 
       {gridPosts.length > 0 && (
         <div class="two-col-grid" id="aplikasi">
-          {gridPosts.map((post) => {
-            const thumbImg = getImgUrl(post.data);
-            return (
-              <a href={`/kompas-kreator/${post.id}/`} class="grid-card" id="panduan">
-                <div class="grid-thumb">
-                  {thumbImg ? (
-                    <img src={thumbImg} alt={post.data.title} />
-                  ) : (
-                    <span>KompasKreator</span>
-                  )}
-                </div>
-                <h2>{post.data.title}</h2>
-              </a>
-            );
-          })}
+          {gridPosts.map((post) => (
+            <a href={`${SITE_BASE}/${post.id}/`} class="grid-card" id="panduan">
+              <div class="grid-thumb">
+                {post.data.image ? (
+                  <Image src={post.data.image} alt={post.data.title} />
+                ) : (
+                  <span>KompasKreator</span>
+                )}
+              </div>
+              <h2>{post.data.title}</h2>
+            </a>
+          ))}
         </div>
       )}
     </main>
 
     <footer>
-      KompasKreator.com &copy; {new Date().getFullYear()} - All Rights Reserved.
+      KompasKreator &copy; {new Date().getFullYear()} - All Rights Reserved.
     </footer>
   </div>
-
-  <script is:inline>
-    const openBtn = document.getElementById('openDrawer');
-    const closeBtn = document.getElementById('closeDrawer');
-    const panel = document.getElementById('drawerPanel');
-    const bg = document.getElementById('drawerBg');
-    if (openBtn && closeBtn && panel && bg) {
-      openBtn.onclick = () => { panel.classList.add('active'); bg.classList.add('active'); };
-      closeBtn.onclick = () => { panel.classList.remove('active'); bg.classList.remove('active'); };
-      bg.onclick = () => { panel.classList.remove('active'); bg.classList.remove('active'); };
-    }
-  </script>
 </body>
 </html>
