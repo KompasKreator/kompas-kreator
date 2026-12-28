@@ -1,0 +1,135 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{post.data.title} — KompasKreator</title>
+    {post.data.description && <meta name="description" content={post.data.description} />}
+    <!-- TEMPEL KODE VERIFIKASI / IKLAN HEAD DI SINI -->
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <div class="header-top">
+          <a href="/kompas-kreator/" class="brand">
+            kompas<span>kreator</span>
+          </a>
+
+          <button id="menu-toggle" class="hamburger-btn" aria-label="Buka Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <nav id="dropdown-nav" class="main-nav">
+          <a href="/kompas-kreator/">Beranda</a>
+          <a href="/kompas-kreator/#artikel">Aplikasi</a>
+          <a href="/kompas-kreator/#artikel">Panduan</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container article-wrap">
+      <a href="/kompas-kreator/" class="back-link">&larr; Kembali ke Beranda</a>
+
+      <article>
+        <span class="badge-pill">APLIKASI</span>
+        <h1 class="article-title">{post.data.title}</h1>
+        <div class="article-meta">
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>
+            {post.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+          </time>
+          {post.data.author && <span> &bull; Oleh {post.data.author}</span>}
+        </div>
+
+        <!-- SLOT IKLAN ATAS ARTIKEL (TEMPEL KODE IKLAN DI SINI) -->
+
+        {post.data.cover && (
+          <div class="article-cover">
+            <Image src={post.data.cover} alt={post.data.title} width={720} />
+          </div>
+        )}
+
+        <div class="article-content">
+          <Content />
+        </div>
+
+        <!-- SLOT IKLAN BAWAH ARTIKEL (TEMPEL KODE IKLAN DI SINI) -->
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>&copy; 2026 KompasKreator</p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', function () {
+        const menuBtn = document.getElementById('menu-toggle');
+        const dropdownNav = document.getElementById('dropdown-nav');
+        if (menuBtn && dropdownNav) {
+          menuBtn.addEventListener('click', function () {
+            dropdownNav.classList.toggle('open');
+          });
+        }
+      });
+    </script>
+
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #111827; line-height: 1.65; }
+      a { color: inherit; text-decoration: none; }
+      .container { max-width: 640px; margin: 0 auto; padding: 0 1rem; }
+
+      .site-header { background: #ffffff; border-bottom: 3px solid #e5e7eb; position: sticky; top: 0; z-index: 20; }
+      .header-top { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 0; }
+      .brand { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; color: #b91c1c; }
+      .brand span { color: #991b1b; }
+
+      .hamburger-btn { background: none; border: none; color: #111827; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0.25rem; border-radius: 6px; }
+      .hamburger-btn:hover { background: #f3f4f6; }
+
+      .main-nav { display: none; flex-direction: column; gap: 0.75rem; padding: 0.75rem 0 0.95rem; border-top: 1px solid #f3f4f6; font-size: 0.95rem; font-weight: 700; color: #111827; }
+      .main-nav.open { display: flex; }
+      .main-nav a:hover { color: #b91c1c; }
+
+      .article-wrap { margin-top: 1.25rem; margin-bottom: 3rem; }
+      .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 700; color: #991b1b; }
+      .badge-pill { display: inline-block; background: #991b1b; color: #ffffff; font-size: 0.68rem; font-weight: 800; padding: 0.22rem 0.65rem; border-radius: 999px; text-transform: uppercase; margin-bottom: 0.6rem; }
+      .article-title { font-size: 1.55rem; font-weight: 800; line-height: 1.25; color: #111827; margin-bottom: 0.5rem; }
+      .article-meta { font-size: 0.82rem; color: #6b7280; margin-bottom: 1.15rem; }
+      .article-cover { margin: 1rem 0 1.4rem; border-radius: 12px; overflow: hidden; }
+      .article-cover img { width: 100%; height: auto; display: block; }
+
+      .article-content :global(h2) { font-size: 1.25rem; font-weight: 800; margin: 1.6rem 0 0.65rem; color: #111827; }
+      .article-content :global(h3) { font-size: 1.1rem; font-weight: 700; margin: 1.3rem 0 0.5rem; color: #1f2937; }
+      .article-content :global(p) { margin-bottom: 1.05rem; font-size: 1rem; color: #1f2937; }
+      .article-content :global(ul), .article-content :global(ol) { margin: 0 0 1.05rem 1.35rem; }
+      .article-content :global(li) { margin-bottom: 0.4rem; }
+      .article-content :global(a) { color: #b91c1c; text-decoration: underline; }
+      .article-content :global(img) { max-width: 100%; height: auto; border-radius: 10px; margin: 1rem 0; }
+
+      .site-footer { border-top: 1px solid #e5e7eb; padding: 1.25rem 0; text-align: center; font-size: 0.82rem; color: #6b7280; }
+    </style>
+  </body>
+</html>
