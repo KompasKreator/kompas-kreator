@@ -12,11 +12,26 @@ const posts = await Promise.all(entries.map(async post => ({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Field notes</title>
+    <title>Kompas Kreator</title>
   </head>
   <body>
     <main>
-      <h1>Field notes</h1>
+      <h1>Kompas Kreator</h1>
+            <nav style="display: flex; flex-wrap: wrap; gap: 16px; margin: 1rem 0 2rem; font-family: system-ui, sans-serif; font-size: 0.9rem;">
+        <a href="/kompas-kreator/" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Beranda
+        </a>
+        <a href="#aplikasi" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          Aplikasi
+        </a>
+        <a href="#panduan" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Panduan
+        </a>
+      </nav>
+
       {posts.map(({ id, data, Content }) => (
         <article id={id}>
           <h2><a href={'#' + id}>{data.title}</a></h2>
