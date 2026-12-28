@@ -1,22 +1,18 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 
-export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
-}
-
-const { post } = Astro.props;
-const { Content } = await render(post);
-
-const allPosts = (await getCollection('blog')).sort(
+const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
-const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
+
+const headline = posts[0];
+const gridPosts = posts.slice(1);
+
+function getImgUrl(data) {
+  const raw = data?.image || data?.cover || data?.heroImage || data?.thumbnail;
+  if (!raw) return null;
+  return typeof raw === 'string' ? raw : raw.src;
+}
 ---
 
 <!doctype html>
@@ -24,18 +20,17 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{post.data.title} - KompasKreator.com</title>
-  <meta name="description" content={post.data.description || post.data.title} />
+  <title>KompasKreator — Aplikasi & Panduan Kreator</title>
+  <meta name="description" content="Portal panduan praktis, ulasan aplikasi, dan informasi kreator digital." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #f2f2f2;
       color: #111111;
-      line-height: 1.65;
+      line-height: 1.38;
     }
     a { text-decoration: none; color: inherit; }
-    img { display: block; max-width: 100%; height: auto; }
 
     .app-wrap {
       max-width: 600px;
@@ -44,11 +39,12 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
       min-height: 100vh;
     }
 
+    /* Header Persis Tribun Mobile */
     .top-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 11px 14px;
       background: #ffffff;
       border-bottom: 1px solid #e5e5e5;
       position: sticky;
@@ -56,7 +52,7 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
       z-index: 100;
     }
     .logo-tribun {
-      font-size: 23px;
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: -0.8px;
       color: #01579b;
@@ -66,10 +62,6 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
     }
     .logo-tribun span {
       color: #d32f2f;
-      font-size: 15px;
-      font-family: Arial, sans-serif;
-      font-weight: 800;
-      margin-left: 1px;
     }
     .header-right {
       display: flex;
@@ -103,6 +95,7 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
       padding: 2px;
     }
 
+    /* Drawer Menu Samping */
     .drawer-bg {
       display: none;
       position: fixed;
@@ -136,121 +129,86 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
     .drawer-nav { list-style: none; }
     .drawer-nav li a {
       display: block;
-      padding: 11px 4px;
+      padding: 12px 4px;
       border-bottom: 1px solid #eeeeee;
       font-weight: 700;
-      font-size: 14px;
-    }
-
-    .top-banner-ad {
-      background: #f5f5f5;
-      border-bottom: 1px solid #e5e5e5;
-      text-align: center;
-      padding: 10px;
-      font-size: 11px;
-      color: #888888;
-      min-height: 75px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .article-pad { padding: 14px; }
-    .breadcrumb {
-      font-size: 12px;
-      font-weight: 700;
-      color: #01579b;
-      margin-bottom: 8px;
-    }
-    .post-title {
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.3;
+      font-size: 15px;
       color: #111111;
-      margin-bottom: 8px;
     }
-    .post-meta {
-      font-size: 12px;
-      color: #666666;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #eeeeee;
-    }
-    .hero-figure { margin-bottom: 16px; }
-    .hero-figure img { width: 100%; border-radius: 8px; }
-    .hero-caption { font-size: 11.5px; color: #666666; margin-top: 6px; }
+    .drawer-nav li a:hover { color: #01579b; }
 
-    .article-content { font-size: 16px; line-height: 1.72; color: #1a1a1a; }
-    .article-content p { margin-bottom: 15px; }
-    .article-content p:first-of-type::before {
-      content: "KOMPASKREATOR.COM - ";
-      font-weight: 800;
-      color: #000000;
+    .main-pad { padding: 14px; }
+
+    /* 1. Headline Utama */
+    .hero-card {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #002f6c 0%, #01579b 100%);
+      height: 235px;
+      margin-bottom: 16px;
+      display: block;
     }
-    .article-content h2 {
+    .hero-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero-gradient {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to bottom, rgba(1,87,155,0) 0%, rgba(1,87,155,0.92) 45%, #01579b 100%);
+      padding: 45px 14px 14px;
+      color: #ffffff;
+    }
+    .hero-gradient h1 {
       font-size: 18px;
       font-weight: 800;
-      color: #01579b;
-      margin: 22px 0 10px;
-    }
-    .article-content ul, .article-content ol { margin: 0 0 16px 20px; }
-    .article-content li { margin-bottom: 8px; }
-    .article-content a { color: #01579b; font-weight: 700; text-decoration: underline; }
-
-    .baca-juga {
-      border-left: 4px solid #d32f2f;
-      background: #f9f9f9;
-      padding: 10px 12px;
-      margin: 16px 0;
-      font-size: 13.5px;
-    }
-    .baca-juga span {
-      display: block;
-      font-size: 11px;
-      font-weight: 800;
-      color: #d32f2f;
-      text-transform: uppercase;
-    }
-    .baca-juga a { font-weight: 700; color: #01579b; }
-
-    .section-divider {
-      font-size: 15px;
-      font-weight: 900;
-      color: #01579b;
-      text-transform: uppercase;
-      border-bottom: 2px solid #eeeeee;
-      padding-bottom: 6px;
-      margin: 24px 0 12px;
-      position: relative;
-    }
-    .section-divider::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -2px;
-      width: 60px;
-      height: 2px;
-      background: #d32f2f;
+      line-height: 1.32;
     }
 
+    /* 2. Grid 2 Kolom Menyusun ke Bawah */
     .two-col-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 14px 12px;
+      margin-bottom: 20px;
     }
-    .grid-card img {
+    .grid-card {
+      display: block;
+    }
+    .grid-thumb {
       width: 100%;
-      height: 98px;
-      object-fit: cover;
+      aspect-ratio: 16 / 10;
       border-radius: 8px;
+      overflow: hidden;
+      background: #e3ecf5;
       margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #01579b;
+      font-size: 11px;
+      font-weight: 700;
     }
-    .grid-card h3 {
-      font-size: 13px;
+    .grid-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .grid-card h2 {
+      font-size: 13.5px;
       font-weight: 700;
       line-height: 1.35;
       color: #111111;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     footer {
@@ -267,20 +225,21 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
   <div class="drawer-bg" id="drawerBg"></div>
   <aside class="drawer-panel" id="drawerPanel">
     <div class="drawer-top">
-      <span>MENU KANAL</span>
+      <span>MENU</span>
       <button class="burger-btn" id="closeDrawer" type="button">✕</button>
     </div>
     <ul class="drawer-nav">
-      <li><a href="/">Beranda</a></li>
-      <li><a href="/#terkini">Berita Terkini</a></li>
+      <li><a href="/kompas-kreator/">Beranda</a></li>
+      <li><a href="#aplikasi">Aplikasi</a></li>
+      <li><a href="#panduan">Panduan</a></li>
     </ul>
   </aside>
 
   <div class="app-wrap">
     <header class="top-header">
-      <a href="/" class="logo-tribun">KompasKreator<span>.com</span></a>
+      <a href="/kompas-kreator/" class="logo-tribun">Kompas<span>Kreator</span></a>
       <div class="header-right">
-        <a href="/" class="live-badge">LIVE <span class="live-dot"></span></a>
+        <a href="#aplikasi" class="live-badge">LIVE <span class="live-dot"></span></a>
         <button class="burger-btn" id="openDrawer" type="button" aria-label="Menu">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -291,54 +250,42 @@ const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
       </div>
     </header>
 
-    <div class="top-banner-ad">ADVERTISEMENT</div>
+    <main class="main-pad">
+      {headline && (() => {
+        const heroImg = getImgUrl(headline.data);
+        return (
+          <a href={`/kompas-kreator/${headline.id}/`} class="hero-card">
+            {heroImg && <img src={heroImg} alt={headline.data.title} />}
+            <div class="hero-gradient">
+              <h1>{headline.data.title}</h1>
+            </div>
+          </a>
+        );
+      })()}
 
-    <article class="article-pad">
-      <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Artikel</div>
-      <h1 class="post-title">{post.data.title}</h1>
-      <div class="post-meta">
-        {post.data.date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-      </div>
-
-      {post.data.image && (
-        <figure class="hero-figure">
-          <Image src={post.data.image} alt={post.data.title} />
-          {post.data.description && (
-            <figcaption class="hero-caption">{post.data.description}</figcaption>
-          )}
-        </figure>
-      )}
-
-      {relatedPosts.length > 0 && (
-        <div class="baca-juga">
-          <span>Baca juga:</span>
-          <a href={`/${relatedPosts[0].id}/`}>{relatedPosts[0].data.title}</a>
+      {gridPosts.length > 0 && (
+        <div class="two-col-grid" id="aplikasi">
+          {gridPosts.map((post) => {
+            const thumbImg = getImgUrl(post.data);
+            return (
+              <a href={`/kompas-kreator/${post.id}/`} class="grid-card" id="panduan">
+                <div class="grid-thumb">
+                  {thumbImg ? (
+                    <img src={thumbImg} alt={post.data.title} />
+                  ) : (
+                    <span>KompasKreator</span>
+                  )}
+                </div>
+                <h2>{post.data.title}</h2>
+              </a>
+            );
+          })}
         </div>
       )}
-
-      <div class="article-content">
-        <Content />
-      </div>
-
-      {relatedPosts.length > 0 && (
-        <section>
-          <div class="section-divider">Berita Lainnya</div>
-          <div class="two-col-grid">
-            {relatedPosts.map((item) => (
-              <a href={`/${item.id}/`} class="grid-card">
-                {item.data.image && (
-                  <Image src={item.data.image} alt={item.data.title} />
-                )}
-                <h3>{item.data.title}</h3>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-    </article>
+    </main>
 
     <footer>
-      KompasKreator.com &copy; {new Date().getFullYear()} - All Rights Reserved.
+      KompasKreator &copy; {new Date().getFullYear()} - All Rights Reserved.
     </footer>
   </div>
 
