@@ -1,13 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 
-const posts = (await getCollection('blog')).sort(
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const allPosts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
-
-const headline = posts[0];
-const gridPosts = posts.slice(1, 5);
-const feedPosts = posts.slice(5);
+const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 4);
 ---
 
 <!doctype html>
@@ -15,38 +24,33 @@ const feedPosts = posts.slice(5);
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KompasKreator.com - Berita Terkini & Panduan Kreator</title>
-  <meta name="description" content="Portal panduan praktis, ulasan aplikasi, dan informasi kreator digital." />
-
-  <!-- TEMPEL KODE VERIFIKASI / IKLAN HEAD DI SINI -->
-
+  <title>{post.data.title} - KompasKreator.com</title>
+  <meta name="description" content={post.data.description || post.data.title} />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #f4f4f4;
+      background-color: #f2f2f2;
       color: #111111;
-      line-height: 1.38;
+      line-height: 1.65;
     }
     a { text-decoration: none; color: inherit; }
-    img { display: block; max-width: 100%; }
+    img { display: block; max-width: 100%; height: auto; }
 
-    .app-container {
+    .app-wrap {
       max-width: 600px;
       margin: 0 auto;
       background: #ffffff;
       min-height: 100vh;
-      box-shadow: 0 0 12px rgba(0,0,0,0.06);
     }
 
-    /* Header Persis Tribun Mobile */
     .top-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 10px 14px;
       background: #ffffff;
-      border-bottom: 1px solid #eaeaea;
+      border-bottom: 1px solid #e5e5e5;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -82,7 +86,6 @@ const feedPosts = posts.slice(5);
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      letter-spacing: 0.3px;
     }
     .live-dot {
       width: 6px;
@@ -100,7 +103,6 @@ const feedPosts = posts.slice(5);
       padding: 2px;
     }
 
-    /* Drawer Menu Samping */
     .drawer-bg {
       display: none;
       position: fixed;
@@ -140,7 +142,6 @@ const feedPosts = posts.slice(5);
       font-size: 14px;
     }
 
-    /* Banner Iklan Atas */
     .top-banner-ad {
       background: #f5f5f5;
       border-bottom: 1px solid #e5e5e5;
@@ -154,71 +155,64 @@ const feedPosts = posts.slice(5);
       justify-content: center;
     }
 
-    /* Area Konten Utama */
-    .main-pad {
-      padding: 14px;
+    .article-pad { padding: 14px; }
+    .breadcrumb {
+      font-size: 12px;
+      font-weight: 700;
+      color: #01579b;
+      margin-bottom: 8px;
     }
-
-    /* Headline Utama Rounded + Gradasi Biru Persis Gambar */
-    .hero-card {
-      position: relative;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #01579b;
+    .post-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #111111;
+      margin-bottom: 8px;
+    }
+    .post-meta {
+      font-size: 12px;
+      color: #666666;
+      padding-bottom: 12px;
       margin-bottom: 14px;
-      display: block;
+      border-bottom: 1px solid #eeeeee;
     }
-    .hero-card img {
-      width: 100%;
-      height: 250px;
-      object-fit: cover;
+    .hero-figure { margin-bottom: 16px; }
+    .hero-figure img { width: 100%; border-radius: 8px; }
+    .hero-caption { font-size: 11.5px; color: #666666; margin-top: 6px; }
+
+    .article-content { font-size: 16px; line-height: 1.72; color: #1a1a1a; }
+    .article-content p { margin-bottom: 15px; }
+    .article-content p:first-of-type::before {
+      content: "KOMPASKREATOR.COM - ";
+      font-weight: 800;
+      color: #000000;
     }
-    .hero-gradient {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(to bottom, rgba(1,87,155,0) 0%, rgba(1,87,155,0.92) 45%, #01579b 100%);
-      padding: 45px 14px 14px;
-      color: #ffffff;
-    }
-    .hero-gradient h1 {
+    .article-content h2 {
       font-size: 18px;
       font-weight: 800;
-      line-height: 1.32;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      color: #01579b;
+      margin: 22px 0 10px;
     }
+    .article-content ul, .article-content ol { margin: 0 0 16px 20px; }
+    .article-content li { margin-bottom: 8px; }
+    .article-content a { color: #01579b; font-weight: 700; text-decoration: underline; }
 
-    /* Grid 2 Kolom (4 Berita di Bawah Headline) */
-    .two-col-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .grid-card {
-      display: block;
-    }
-    .grid-card img {
-      width: 100%;
-      height: 102px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      background: #eeeeee;
-    }
-    .grid-card h2 {
+    .baca-juga {
+      border-left: 4px solid #d32f2f;
+      background: #f9f9f9;
+      padding: 10px 12px;
+      margin: 16px 0;
       font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #111111;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
+    .baca-juga span {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #d32f2f;
+      text-transform: uppercase;
+    }
+    .baca-juga a { font-weight: 700; color: #01579b; }
 
-    /* Header Section Terkini */
     .section-divider {
       font-size: 15px;
       font-weight: 900;
@@ -226,7 +220,7 @@ const feedPosts = posts.slice(5);
       text-transform: uppercase;
       border-bottom: 2px solid #eeeeee;
       padding-bottom: 6px;
-      margin: 18px 0 12px;
+      margin: 24px 0 12px;
       position: relative;
     }
     .section-divider::after {
@@ -239,43 +233,24 @@ const feedPosts = posts.slice(5);
       background: #d32f2f;
     }
 
-    /* List Vertikal di Bawah Grid */
-    .list-row {
-      display: flex;
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #eeeeee;
+      margin-bottom: 16px;
     }
-    .list-thumb {
-      width: 112px;
-      height: 78px;
-      flex-shrink: 0;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #eeeeee;
-    }
-    .list-thumb img {
+    .grid-card img {
       width: 100%;
-      height: 100%;
+      height: 98px;
       object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 6px;
     }
-    .list-title {
-      font-size: 14px;
+    .grid-card h3 {
+      font-size: 13px;
       font-weight: 700;
       line-height: 1.35;
       color: #111111;
-      display: block;
-      margin-bottom: 4px;
-    }
-    .list-meta {
-      font-size: 11px;
-      color: #777777;
-    }
-    .list-cat {
-      color: #d32f2f;
-      font-weight: 700;
-      margin-right: 6px;
     }
 
     footer {
@@ -289,29 +264,24 @@ const feedPosts = posts.slice(5);
   </style>
 </head>
 <body>
-
   <div class="drawer-bg" id="drawerBg"></div>
   <aside class="drawer-panel" id="drawerPanel">
     <div class="drawer-top">
       <span>MENU KANAL</span>
-      <button class="burger-btn" id="closeDrawer">✕</button>
+      <button class="burger-btn" id="closeDrawer" type="button">✕</button>
     </div>
     <ul class="drawer-nav">
       <li><a href="/">Beranda</a></li>
-      <li><a href="#terkini">Berita Terkini</a></li>
-      <li><a href="#terkini">Aplikasi Kreator</a></li>
-      <li><a href="#terkini">Panduan & Tips</a></li>
+      <li><a href="/#terkini">Berita Terkini</a></li>
     </ul>
   </aside>
 
-  <div class="app-container">
+  <div class="app-wrap">
     <header class="top-header">
       <a href="/" class="logo-tribun">KompasKreator<span>.com</span></a>
       <div class="header-right">
-        <a href="#terkini" class="live-badge">
-          LIVE <span class="live-dot"></span>
-        </a>
-        <button class="burger-btn" id="openDrawer" aria-label="Menu">
+        <a href="/" class="live-badge">LIVE <span class="live-dot"></span></a>
+        <button class="burger-btn" id="openDrawer" type="button" aria-label="Menu">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -321,64 +291,67 @@ const feedPosts = posts.slice(5);
       </div>
     </header>
 
-    <div class="top-banner-ad">
-      <!-- TEMPEL KODE IKLAN BANNER ATAS DI SINI -->
-      ADVERTISEMENT
-    </div>
+    <div class="top-banner-ad">ADVERTISEMENT</div>
 
-    <main class="main-pad">
-      {headline && (
-        <a href={`/${headline.id}/`} class="hero-card">
-          {headline.data.image && (
-            <img src={headline.data.image.src || headline.data.image} alt={headline.data.title} />
+    <article class="article-pad">
+      <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Artikel</div>
+      <h1 class="post-title">{post.data.title}</h1>
+      <div class="post-meta">
+        {post.data.date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+      </div>
+
+      {post.data.image && (
+        <figure class="hero-figure">
+          <Image src={post.data.image} alt={post.data.title} />
+          {post.data.description && (
+            <figcaption class="hero-caption">{post.data.description}</figcaption>
           )}
-          <div class="hero-gradient">
-            <h1>{headline.data.title}</h1>
-          </div>
-        </a>
+        </figure>
       )}
 
-      {gridPosts.length > 0 && (
-        <div class="two-col-grid">
-          {gridPosts.map((post) => (
-            <a href={`/${post.id}/`} class="grid-card">
-              {post.data.image && (
-                <img src={post.data.image.src || post.data.image} alt={post.data.title} />
-              )}
-              <h2>{post.data.title}</h2>
-            </a>
-          ))}
+      {relatedPosts.length > 0 && (
+        <div class="baca-juga">
+          <span>Baca juga:</span>
+          <a href={`/${relatedPosts[0].id}/`}>{relatedPosts[0].data.title}</a>
         </div>
       )}
 
-      {feedPosts.length > 0 && (
-        <section id="terkini">
-          <div class="section-divider">Berita Terkini</div>
-          {feedPosts.map((post) => (
-            <article class="list-row">
-              <a href={`/${post.id}/`} class="list-thumb">
-                {post.data.image && (
-                  <img src={post.data.image.src || post.data.image} alt={post.data.title} />
+      <div class="article-content">
+        <Content />
+      </div>
+
+      {relatedPosts.length > 0 && (
+        <section>
+          <div class="section-divider">Berita Lainnya</div>
+          <div class="two-col-grid">
+            {relatedPosts.map((item) => (
+              <a href={`/${item.id}/`} class="grid-card">
+                {item.data.image && (
+                  <Image src={item.data.image} alt={item.data.title} />
                 )}
+                <h3>{item.data.title}</h3>
               </a>
-              <div>
-                <a href={`/${post.id}/`} class="list-title">{post.data.title}</a>
-                <div class="list-meta">
-                  <span class="list-cat">{post.data.category || 'Tekno'}</span>
-                  <span>{post.data.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                </div>
-              </div>
-            </article>
-          ))}
+            ))}
+          </div>
         </section>
       )}
-    </main>
+    </article>
 
     <footer>
-      KompasKreator.com © {new Date().getFullYear()} - All Rights Reserved.
+      KompasKreator.com &copy; {new Date().getFullYear()} - All Rights Reserved.
     </footer>
   </div>
 
-  <script>
+  <script is:inline>
     const openBtn = document.getElementById('openDrawer');
     const closeBtn = document.getElementById('closeDrawer');
+    const panel = document.getElementById('drawerPanel');
+    const bg = document.getElementById('drawerBg');
+    if (openBtn && closeBtn && panel && bg) {
+      openBtn.onclick = () => { panel.classList.add('active'); bg.classList.add('active'); };
+      closeBtn.onclick = () => { panel.classList.remove('active'); bg.classList.remove('active'); };
+      bg.onclick = () => { panel.classList.remove('active'); bg.classList.remove('active'); };
+    }
+  </script>
+</body>
+</html>
