@@ -135,7 +135,7 @@ const SITE_BASE = '/kompas-kreator';
       border-radius: 10px;
       overflow: hidden;
       background: linear-gradient(135deg, #002f6c 0%, #01579b 100%);
-      height: 235px;
+      height: 245px;
       margin-bottom: 16px;
       display: block;
     }
@@ -240,8 +240,8 @@ const SITE_BASE = '/kompas-kreator';
     <main class="main-pad">
       {headline && (
         <a href={`${SITE_BASE}/${headline.id}/`} class="hero-card">
-          {headline.data.image && (
-            <Image src={headline.data.image} alt={headline.data.title} />
+          {headline.data.cover && (
+            <Image src={headline.data.cover} alt={headline.data.title} />
           )}
           <div class="hero-gradient">
             <h1>{headline.data.title}</h1>
@@ -254,8 +254,8 @@ const SITE_BASE = '/kompas-kreator';
           {gridPosts.map((post) => (
             <a href={`${SITE_BASE}/${post.id}/`} class="grid-card" id="panduan">
               <div class="grid-thumb">
-                {post.data.image ? (
-                  <Image src={post.data.image} alt={post.data.title} />
+                {post.data.cover ? (
+                  <Image src={post.data.cover} alt={post.data.title} />
                 ) : (
                   <span>KompasKreator</span>
                 )}
