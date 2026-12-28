@@ -1,16 +1,41 @@
 media:
   input: src/assets/blog
   output: ../../assets/blog
+
 content:
   - name: blog
-    label: Blog
+    label: Artikel KompasKreator
     type: collection
     path: src/content/blog
-    filename: '{primary}.md'
+    view:
+      fields: [ title, category, date ]
     fields:
-      - { name: title, type: string, required: true }
-      - { name: description, type: text }
-      - { name: author, type: string }
-      - { name: cover, type: image }
-      - { name: date, type: date, required: true }
-      - { name: body, type: rich-text }
+      - name: title
+        label: Judul Artikel
+        type: string
+        required: true
+      - name: category
+        label: Kategori
+        type: select
+        options:
+          values:
+            - Aplikasi
+            - Panduan
+        default: Aplikasi
+      - name: cover
+        label: Gambar Utama (Headline)
+        type: image
+      - name: description
+        label: Ringkasan Singkat (SEO)
+        type: text
+      - name: date
+        label: Tanggal Terbit
+        type: date
+        required: true
+      - name: author
+        label: Penulis
+        type: string
+        default: Tim KompasKreator
+      - name: body
+        label: Isi Artikel
+        type: rich-text
