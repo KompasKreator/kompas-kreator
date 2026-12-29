@@ -1,7 +1,7 @@
 ---
 title: 10 Aplikasi Edit Video dan Konten Terbaik untuk Kreator Pemula di HP
 category: Aplikasi
-cover: ../../assets/blog/296496.jpg
+cover: ../../assets/blog/297124.jpg
 description: >-
   Daftar 10 aplikasi edit video, desain thumbnail, dan manajemen konten terbaik
   di HP untuk kreator pemula. Ringan, gratis, dan tanpa watermark.
