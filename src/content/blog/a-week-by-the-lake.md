@@ -3,7 +3,7 @@ title: >-
   Panduan Menghasilkan Uang dari Facebook Mulai dari Nol di Tahun 2026 (Update
   Sistem FB Pro)
 category: Panduan
-cover: ../../assets/blog/296507.jpg
+cover: ../../assets/blog/297128.jpg
 description: >-
   Ingin dapat uang dari Facebook meski akun baru? Simak panduan lengkap langkah
   demi langkah monetisasi FB Pro dari nol di tahun 2026, mulai dari aktifkan
