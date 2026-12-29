@@ -364,4 +364,114 @@ const SITE_BASE = '';
           )}
         </figure>
       )}
+      <div class="article-content is-page-1" id="articleBody">
+        <Content />
+      </div>
+
+      <div id="paginationContainer"></div>
+
+      {relatedPosts.length > 0 && (
+        <div id="bacaJugaTemplates" style="display: none;">
+          {relatedPosts.slice(0, 3).map((rel) => (
+            <div class="baca-juga">
+              <span>Baca juga:</span>
+              <a href={`${SITE_BASE}/${rel.id}/`}>{rel.data.title}</a>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {relatedPosts.length > 0 && (
+        <section>
+          <div class="section-divider">Artikel Lainnya</div>
+          <div class="two-col-grid">
+            {relatedPosts.map((item) => (
+              <a href={`${SITE_BASE}/${item.id}/`} class="grid-card">
+                <div class="grid-thumb">
+                  {item.data.cover ? (
+                    <Image src={item.data.cover} alt={item.data.title} />
+                  ) : (
+                    <span>KompasKreator</span>
+                  )}
+                </div>
+                <h3>{item.data.title}</h3>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+
+    <footer>
+      KompasKreator &copy; {new Date().getFullYear()} - All Rights Reserved.
+    </footer>
+  </div>
+
+  <script is:inline>
+    (function() {
+      var bodyEl = document.getElementById('articleBody');
+      var container = document.getElementById('paginationContainer');
+      var indicator = document.getElementById('pageIndicator');
+      var heroFig = document.getElementById('heroFigure');
+      var templates = document.getElementById('bacaJugaTemplates');
+      if (!bodyEl || !container) return;
+
+      var blocks = Array.prototype.slice.call(bodyEl.children);
+      var ITEMS_PER_PAGE = 5;
+      var totalPages = Math.ceil(blocks.length / ITEMS_PER_PAGE);
+
+      var params = new URLSearchParams(window.location.search);
+      var currentPage = parseInt(params.get('page') || '1', 10);
+      if (isNaN(currentPage) || currentPage < 1) currentPage = 1;
+      if (totalPages > 0 && currentPage > totalPages) currentPage = totalPages;
+
+      if (currentPage > 1) {
+        bodyEl.classList.remove('is-page-1');
+        if (heroFig) heroFig.style.display = 'none';
+      }
+
+      if (totalPages > 1) {
+        if (indicator) {
+          indicator.textContent = ' • Halaman ' + currentPage + ' dari ' + totalPages;
+        }
+
+        var start = (currentPage - 1) * ITEMS_PER_PAGE;
+        var end = start + ITEMS_PER_PAGE;
+
+        blocks.forEach(function(el, index) {
+          if (index < start || index >= end) {
+            el.style.display = 'none';
+          }
+        });
+
+        var html = '<div class="pagination-box">';
+        if (currentPage < totalPages) {
+          html += '<div class="next-hint">Bacaan masih berlanjut ke halaman berikutnya:</div>';
+          html += '<a href="?page=' + (currentPage + 1) + '" class="next-page-btn">Lanjut ke Halaman ' + (currentPage + 1) + ' &raquo;</a>';
+        }
+        html += '<div class="page-numbers"><span>Halaman:</span>';
+        for (var i = 1; i <= totalPages; i++) {
+          var activeClass = i === currentPage ? ' active' : '';
+          var href = i === 1 ? window.location.pathname : '?page=' + i;
+          html += '<a href="' + href + '" class="page-num' + activeClass + '">' + i + '</a>';
+        }
+        html += '</div></div>';
+        container.innerHTML = html;
+      }
+
+      if (templates) {
+        var boxes = templates.querySelectorAll('.baca-juga');
+        var visibleBlocks = blocks.filter(function(el) { return el.style.display !== 'none'; });
+        if (boxes.length > 0 && visibleBlocks.length >= 3) {
+          var boxIndex = (currentPage - 1) % boxes.length;
+          visibleBlocks[2].insertAdjacentElement('afterend', boxes[boxIndex].cloneNode(true));
+        }
+      }
+    })();
+  </script>
+
+  <script is:inline>(function(s){s.dataset.zone='12592646',s.src='https://nap5k.com'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+  <script is:inline>(function(s){s.dataset.zone='12592595',s.src='https://n6wxm.com'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+</body>
+</html>
 
