@@ -164,7 +164,7 @@ const SITE_BASE = '';
 
     .article-content { font-size: 16px; line-height: 1.72; color: #1a1a1a; }
     .article-content p { margin-bottom: 15px; }
-    .article-content p:first-of-type::before {
+    .article-content.is-page-1 p:first-of-type::before {
       content: "KOMPASKREATOR - ";
       font-weight: 800;
       color: #000000;
@@ -181,10 +181,11 @@ const SITE_BASE = '';
 
     .baca-juga {
       border-left: 4px solid #d32f2f;
-      background: #f9f9f9;
-      padding: 10px 12px;
-      margin: 16px 0;
-      font-size: 13.5px;
+      background: #f4f8fc;
+      padding: 11px 14px;
+      margin: 18px 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 14px;
     }
     .baca-juga span {
       display: block;
@@ -192,8 +193,71 @@ const SITE_BASE = '';
       font-weight: 800;
       color: #d32f2f;
       text-transform: uppercase;
+      margin-bottom: 2px;
     }
-    .baca-juga a { font-weight: 700; color: #01579b; }
+    .baca-juga a {
+      font-weight: 700;
+      color: #01579b;
+      text-decoration: none !important;
+      display: block;
+      line-height: 1.35;
+    }
+
+    /* Kotak Petunjuk Halaman Berikutnya */
+    .pagination-box {
+      margin: 24px 0 18px;
+      padding: 14px;
+      background: #f4f8fc;
+      border: 1px solid #d0e2f2;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .next-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: #555555;
+      margin-bottom: 8px;
+    }
+    .next-page-btn {
+      display: block;
+      width: 100%;
+      background: #d32f2f;
+      color: #ffffff !important;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      text-decoration: none !important;
+      box-shadow: 0 2px 6px rgba(211, 47, 47, 0.25);
+    }
+    .page-numbers {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #01579b;
+    }
+    .page-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 1px solid #01579b;
+      color: #01579b;
+      text-decoration: none !important;
+    }
+    .page-num.active {
+      background: #01579b;
+      color: #ffffff;
+    }
 
     .section-divider {
       font-size: 15px;
@@ -287,14 +351,14 @@ const SITE_BASE = '';
     </header>
 
     <article class="article-pad">
-      <div class="breadcrumb"><a href={`${SITE_BASE}/`}>Home</a> &rsaquo; Artikel</div>
+      <div class="breadcrumb"><a href={`${SITE_BASE}/`}>Home</a> &rsaquo; Artikel <span id="pageIndicator"></span></div>
       <h1 class="post-title">{post.data.title}</h1>
       <div class="post-meta">
         {post.data.date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
       </div>
 
       {post.data.cover && (
-        <figure class="hero-figure">
+        <figure class="hero-figure" id="heroFigure">
           <Image src={post.data.cover} alt={post.data.title} />
           {post.data.description && (
             <figcaption class="hero-caption">{post.data.description}</figcaption>
@@ -302,44 +366,3 @@ const SITE_BASE = '';
         </figure>
       )}
 
-      {relatedPosts.length > 0 && (
-        <div class="baca-juga">
-          <span>Baca juga:</span>
-          <a href={`${SITE_BASE}/${relatedPosts[0].id}/`}>{relatedPosts[0].data.title}</a>
-        </div>
-      )}
-
-      <div class="article-content">
-        <Content />
-      </div>
-
-      {relatedPosts.length > 0 && (
-        <section>
-          <div class="section-divider">Artikel Lainnya</div>
-          <div class="two-col-grid">
-            {relatedPosts.map((item) => (
-              <a href={`${SITE_BASE}/${item.id}/`} class="grid-card">
-                <div class="grid-thumb">
-                  {item.data.cover ? (
-                    <Image src={item.data.cover} alt={item.data.title} />
-                  ) : (
-                    <span>KompasKreator</span>
-                  )}
-                </div>
-                <h3>{item.data.title}</h3>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-    </article>
-
-    <footer>
-      KompasKreator &copy; {new Date().getFullYear()} - All Rights Reserved.
-    </footer>
-  </div>
-
-  <script is:inline>(function(s){s.dataset.zone='12592646',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-  <script is:inline>(function(s){s.dataset.zone='12592595',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-</body>
-</html>
