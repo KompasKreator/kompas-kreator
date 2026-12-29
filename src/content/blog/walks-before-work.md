@@ -3,7 +3,7 @@ title: >-
   7 Aplikasi AI Gratis Terbaik di HP untuk Membuat Konten Otomatis Tanpa Ribet
   (Update 2027)
 category: Aplikasi
-cover: ../../assets/blog/forest.jpg
+cover: ../../assets/blog/296531.jpg
 description: >-
   Bikin konten makin cepat tanpa pusing mikir ide! Simak daftar 7 aplikasi AI
   gratis terbaik di HP untuk menulis naskah video, edit suara, hingga desain
