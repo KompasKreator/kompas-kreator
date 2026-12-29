@@ -3,7 +3,7 @@ title: >-
   5 Aplikasi Penghasil Uang Tercepat dan Terbukti Membayar di Tahun 2027 (Tanpa
   Modal)
 category: Aplikasi
-cover: ../../assets/blog/296522.jpg
+cover: ../../assets/blog/297147.jpg
 description: >-
   Cari penghasilan tambahan langsung dari HP? Simak daftar 5 aplikasi penghasil
   uang tercepat dan aman di tahun 2027 yang terbukti membayar ke saldo DANA,
