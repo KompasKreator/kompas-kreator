@@ -3,7 +3,7 @@ title: >-
   Cara Menghasilkan Uang dari TikTok dan Reels Tanpa Harus Punya Jutaan
   Followers
 category: Aplikasi
-cover: ../../assets/blog/296503.jpg
+cover: ../../assets/blog/297123.jpg
 description: >-
   Punya followers sedikit bukan halangan! Pelajari 5 cara realistis menghasilkan
   uang dari TikTok, Reels, dan YouTube Shorts untuk kreator pemula di tahun
