@@ -5,7 +5,7 @@ cover: ../../assets/blog/296496.jpg
 description: >-
   Daftar 10 aplikasi edit video, desain thumbnail, dan manajemen konten terbaik
   di HP untuk kreator pemula. Ringan, gratis, dan tanpa watermark.
-date: 2026-11-28
+date: 2026-11-29
 author: Didik
 ---
 Menjadi konten kreator kini tidak lagi mewajibkan kepemilikan perangkat komputer mahal. Berbekal ponsel pintar dan kombinasi aplikasi yang tepat, siapa pun bisa memproduksi video vertikal berkualitas tinggi, merancang grafik menarik, hingga menyusun naskah konten dengan cepat.
